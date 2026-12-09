@@ -6,6 +6,7 @@
   "env": {
     "dev": {
       "name": "maskan-api-dev",
+      "routes": [{ "pattern": "api-dev.getmaskan.com", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -22,6 +23,7 @@
     },
     "production": {
       "name": "maskan-api",
+      "routes": [{ "pattern": "api.getmaskan.com", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",
