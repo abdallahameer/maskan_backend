@@ -11,7 +11,7 @@ export async function sendEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "Maskan <onboarding@resend.dev>",
+      from: "Maskan <no-reply@getmaskan.com>",
       to,
       subject,
       html,
