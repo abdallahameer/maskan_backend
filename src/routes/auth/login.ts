@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { verifyPassword } from "../../utils/password";
+import { normalizeEmail } from "../../utils/email";
 import type { Bindings } from "./types";
 import { makeToken } from "./token";
 
@@ -7,7 +8,9 @@ const login = new Hono<{ Bindings: Bindings }>();
 
 // Manual login: email + password
 login.post("/login", async (c) => {
-  const { email, password } = await c.req.json();
+  const body = await c.req.json();
+  const email = normalizeEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
 
   if (!email || !password) {
     return c.json(
@@ -72,21 +75,23 @@ login.post("/google", async (c) => {
     return c.json({ error: "رمز Google غير صالح لهذا التطبيق" }, 401);
   }
 
+  const googleEmail = normalizeEmail(payload.email);
+
   let user = await c.env.DB.prepare("SELECT * FROM users WHERE email = ?")
-    .bind(payload.email)
+    .bind(googleEmail)
     .first<{ id: number; name: string; email: string }>();
 
   if (!user) {
     const result = await c.env.DB.prepare(
       "INSERT INTO users (name, email, google_id, avatar_url) VALUES (?, ?, ?, ?)",
     )
-      .bind(payload.name, payload.email, payload.sub, payload.picture ?? null)
+      .bind(payload.name, googleEmail, payload.sub, payload.picture ?? null)
       .run();
 
     user = {
       id: result.meta.last_row_id as number,
       name: payload.name,
-      email: payload.email,
+      email: googleEmail,
     };
   } else {
     // Link this Google account to the existing email-based account, if not linked yet.
